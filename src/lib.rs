@@ -48,6 +48,11 @@ impl<K: Ord, V> RailMap<K, V> {
             exists,
         }
     }
+
+    pub fn clear(&mut self) {
+        self.keys.clear();
+        self.values.clear();
+    }
 }
 
 pub struct Entry<'a, K: Ord, V> {
