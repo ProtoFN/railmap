@@ -12,6 +12,7 @@ Another changelog header.
 ### Changed
 
 - Change license to `Zlib`.
+- Pass `&K` to closure in `Entry::or_insert_with`.
 
 ## [0.1.3] - 2026-12-01
 
