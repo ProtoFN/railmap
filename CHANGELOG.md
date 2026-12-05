@@ -4,6 +4,14 @@ Another changelog header.
 
 ## [Unreleased]
 
+### Added
+
+- Add `README.md`.
+
+### Changed
+
+- Change license to `Zlib`.
+
 ## [0.1.3] - 2026-12-01
 
 ### Added
