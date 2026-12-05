@@ -1,11 +1,19 @@
-pub struct RailMap<K: Ord, V> {
-    keys: Vec<K>,
-    values: Vec<V>,
+#![no_std]
+
+use core::alloc::Allocator;
+
+use alloc::{alloc::Global, vec::Vec};
+
+extern crate alloc;
+
+pub struct RailMap<K: Ord, V, A: Allocator + Clone = Global> {
+    keys: Vec<K, A>,
+    values: Vec<V, A>,
 }
 
-impl<K: Ord, V> Default for RailMap<K, V> {
+impl<K: Ord, V, A: Allocator + Clone + Default> Default for RailMap<K, V, A> {
     fn default() -> Self {
-        Self::new()
+        Self::new_in(A::default())
     }
 }
 
@@ -14,6 +22,15 @@ impl<K: Ord, V> RailMap<K, V> {
         Self {
             keys: Vec::new(),
             values: Vec::new(),
+        }
+    }
+}
+
+impl<K: Ord, V, A: Allocator + Clone> RailMap<K, V, A> {
+    pub fn new_in(alloc: A) -> Self {
+        Self {
+            keys: Vec::new_in(alloc.clone()),
+            values: Vec::new_in(alloc),
         }
     }
 
@@ -35,7 +52,7 @@ impl<K: Ord, V> RailMap<K, V> {
         }
     }
 
-    pub fn entry<'a>(&'a mut self, key: K) -> Entry<'a, K, V> {
+    pub fn entry<'a>(&'a mut self, key: K) -> Entry<'a, K, V, A> {
         let (index, exists) = match self.keys.binary_search(&key) {
             Ok(index) => (index, true),
             Err(index) => (index, false),
@@ -55,21 +72,21 @@ impl<K: Ord, V> RailMap<K, V> {
     }
 }
 
-pub struct Entry<'a, K: Ord, V> {
-    map: &'a mut RailMap<K, V>,
+pub struct Entry<'a, K: Ord, V, A: Allocator + Clone = Global> {
+    map: &'a mut RailMap<K, V, A>,
     index: usize,
     key: K,
     exists: bool,
 }
 
-impl<'a, K: Ord, V> Entry<'a, K, V> {
+impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
     pub fn or_insert_with<F>(self, func: F) -> &'a mut V
     where
         F: FnOnce() -> V,
     {
         #[cold]
-        fn insert<K: Ord, V, F: FnOnce() -> V>(
-            map: &mut RailMap<K, V>,
+        fn insert<K: Ord, V, A: Allocator + Clone, F: FnOnce() -> V>(
+            map: &mut RailMap<K, V, A>,
             index: usize,
             key: K,
             func: F,

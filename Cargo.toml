@@ -6,4 +6,4 @@ description = "Light and effective data structure for fast reads."
 repository = "https://github.com/ProtoFN/railmap"
 license = "Zlib"
 keywords = ["map"]
-categories = ["data-structures"]
+categories = ["data-structures", "no-std"]
