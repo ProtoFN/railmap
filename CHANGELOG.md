@@ -7,6 +7,7 @@ Another changelog header.
 ### Added
 
 - Add `README.md`.
+- Add more `Entry` functions.
 
 ### Changed
 

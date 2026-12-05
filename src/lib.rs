@@ -80,25 +80,54 @@ pub struct Entry<'a, K: Ord, V, A: Allocator + Clone = Global> {
 }
 
 impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
-    pub fn or_insert_with<F>(self, func: F) -> &'a mut V
-    where
-        F: FnOnce() -> V,
-    {
-        #[cold]
-        fn insert<K: Ord, V, A: Allocator + Clone, F: FnOnce() -> V>(
-            map: &mut RailMap<K, V, A>,
-            index: usize,
-            key: K,
-            func: F,
-        ) -> &mut V {
-            map.keys.insert(index, key);
+    #[cold]
+    fn insert(self, value: V) -> &'a mut V {
+        self.map.keys.insert(self.index, self.key);
 
-            map.values.insert_mut(index, func())
+        self.map.values.insert_mut(self.index, value)
+    }
+
+    pub fn set(self, value: V) -> &'a mut V {
+        match self.exists {
+            true => {
+                let slot = &mut self.map.values[self.index];
+
+                *slot = value;
+
+                slot
+            }
+            false => self.insert(value),
         }
+    }
 
+    pub fn or_insert(self, value: V) -> &'a mut V {
         match self.exists {
             true => &mut self.map.values[self.index],
-            false => insert(self.map, self.index, self.key, func),
+            false => self.insert(value),
+        }
+    }
+
+    pub fn or_insert_default(self) -> &'a mut V
+    where
+        V: Default,
+    {
+        match self.exists {
+            true => &mut self.map.values[self.index],
+            false => self.insert(V::default()),
+        }
+    }
+
+    pub fn or_insert_with<F>(self, func: F) -> &'a mut V
+    where
+        F: FnOnce(&K) -> V,
+    {
+        match self.exists {
+            true => &mut self.map.values[self.index],
+            false => {
+                let value = func(&self.key);
+
+                self.insert(value)
+            }
         }
     }
 }
