@@ -4,6 +4,6 @@ version = "0.1.3"
 edition = "2024"
 description = "Light and effective data structure for fast reads."
 repository = "https://github.com/ProtoFN/railmap"
-license = "MIT"
+license = "Zlib"
 keywords = ["map"]
 categories = ["data-structures"]
