@@ -80,11 +80,17 @@ pub struct Entry<'a, K: Ord, V, A: Allocator + Clone = Global> {
 }
 
 impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
-    #[cold]
     fn insert(self, value: V) -> &'a mut V {
         self.map.keys.insert(self.index, self.key);
 
         self.map.values.insert_mut(self.index, value)
+    }
+
+    pub fn get(self) -> Option<&'a mut V> {
+        match self.exists {
+            true => Some(&mut self.map.values[self.index]),
+            false => None,
+        }
     }
 
     pub fn set(self, value: V) -> &'a mut V {
@@ -100,23 +106,6 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
         }
     }
 
-    pub fn or_insert(self, value: V) -> &'a mut V {
-        match self.exists {
-            true => &mut self.map.values[self.index],
-            false => self.insert(value),
-        }
-    }
-
-    pub fn or_insert_default(self) -> &'a mut V
-    where
-        V: Default,
-    {
-        match self.exists {
-            true => &mut self.map.values[self.index],
-            false => self.insert(V::default()),
-        }
-    }
-
     pub fn or_insert_with<F>(self, func: F) -> &'a mut V
     where
         F: FnOnce(&K) -> V,
@@ -129,5 +118,16 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
                 self.insert(value)
             }
         }
+    }
+
+    pub fn or_insert(self, value: V) -> &'a mut V {
+        self.or_insert_with(|_| value)
+    }
+
+    pub fn or_insert_default(self) -> &'a mut V
+    where
+        V: Default,
+    {
+        self.or_insert_with(|_| V::default())
     }
 }
