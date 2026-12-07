@@ -1,6 +1,13 @@
 #![no_std]
 
-use core::alloc::Allocator;
+use core::{
+    alloc::Allocator,
+    borrow::Borrow,
+    ops::{
+        Bound::{self},
+        Index, IndexMut, Range, RangeBounds,
+    },
+};
 
 use alloc::{alloc::Global, vec::Vec};
 
@@ -52,6 +59,36 @@ impl<K: Ord, V, A: Allocator + Clone> RailMap<K, V, A> {
         }
     }
 
+    fn map_range(&self, range: &impl RangeBounds<K>) -> Range<usize> {
+        let start_index = match range.start_bound() {
+            Bound::Included(key) => self.keys.binary_search(key),
+            Bound::Excluded(key) => self.keys.binary_search(key).map(|index| index + 1),
+            Bound::Unbounded => Ok(0),
+        }
+        .unwrap_or_else(|index| index);
+
+        let end_index = match range.start_bound() {
+            Bound::Included(key) => self.keys.binary_search(key).map(|index| index + 1),
+            Bound::Excluded(key) => self.keys.binary_search(key),
+            Bound::Unbounded => Ok(self.keys.len()),
+        }
+        .unwrap_or_else(|index| index);
+
+        start_index..end_index
+    }
+
+    pub fn slice(&self, range: &impl RangeBounds<K>) -> &[V] {
+        let range = self.map_range(range);
+
+        &self.values[range]
+    }
+
+    pub fn slice_mut(&mut self, range: &impl RangeBounds<K>) -> &mut [V] {
+        let range = self.map_range(range);
+
+        &mut self.values[range]
+    }
+
     pub fn entry<'a>(&'a mut self, key: K) -> Entry<'a, K, V, A> {
         let (index, exists) = match self.keys.binary_search(&key) {
             Ok(index) => (index, true),
@@ -86,7 +123,26 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
         self.map.values.insert_mut(self.index, value)
     }
 
-    pub fn get(self) -> Option<&'a mut V> {
+    pub fn exists(&self) -> bool {
+        self.exists
+    }
+
+    pub fn key(&self) -> &K {
+        &self.key
+    }
+
+    pub fn into_key(self) -> K {
+        self.key
+    }
+
+    pub fn get(&self) -> Option<&V> {
+        match self.exists {
+            true => Some(&self.map.values[self.index]),
+            false => None,
+        }
+    }
+
+    pub fn get_mut(&mut self) -> Option<&mut V> {
         match self.exists {
             true => Some(&mut self.map.values[self.index]),
             false => None,
@@ -129,5 +185,19 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
         V: Default,
     {
         self.or_insert_with(|_| V::default())
+    }
+}
+
+impl<K: Ord, V, A: Allocator + Clone, I: Borrow<K>> Index<I> for RailMap<K, V, A> {
+    type Output = V;
+
+    fn index(&self, index: I) -> &V {
+        self.get(index.borrow()).expect("key not found")
+    }
+}
+
+impl<K: Ord, V, A: Allocator + Clone, I: Borrow<K>> IndexMut<I> for RailMap<K, V, A> {
+    fn index_mut(&mut self, index: I) -> &mut V {
+        self.get_mut(index.borrow()).expect("key not found")
     }
 }

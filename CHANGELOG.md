@@ -4,6 +4,16 @@ Another changelog header.
 
 ## [Unreleased]
 
+### Added
+
+- Add `Index` and `IndexMut` impls.
+- Add `exists`, `key` and `into_key` functions for `Entry`.
+- Add `slice` and `slice_mut` to `RailMap`.
+
+### Changed
+
+- Split `Entry::get` to `get` and `get_mut`.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
