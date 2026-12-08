@@ -198,3 +198,15 @@ impl<K: Ord, V, A: Allocator + Clone, I: Borrow<K>> IndexMut<I> for RailMap<K, V
         self.get_mut(index.borrow()).expect("key not found")
     }
 }
+
+impl<K: Ord, V> FromIterator<(K, V)> for RailMap<K, V> {
+    fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> Self {
+        let mut vec = iter.into_iter().collect::<Vec<_>>();
+
+        vec.sort_by(|(a, _), (b, _)| a.cmp(b));
+
+        let (keys, values) = vec.into_iter().collect();
+
+        Self { keys, values }
+    }
+}
