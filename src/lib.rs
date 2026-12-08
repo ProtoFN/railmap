@@ -132,10 +132,6 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
         &self.key
     }
 
-    pub fn into_key(self) -> K {
-        self.key
-    }
-
     pub fn get(&self) -> Option<&V> {
         match self.exists {
             true => Some(&self.map.values[self.index]),

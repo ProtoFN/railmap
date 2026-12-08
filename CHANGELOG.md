@@ -7,7 +7,7 @@ Another changelog header.
 ### Added
 
 - Add `Index` and `IndexMut` impls.
-- Add `exists`, `key` and `into_key` functions for `Entry`.
+- Add `exists` and `key` functions for `Entry`.
 - Add `slice` and `slice_mut` to `RailMap`.
 
 ### Changed
