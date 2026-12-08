@@ -9,5 +9,5 @@ Small library for key-value map based on pair of `Vec`s.
 ```rs
 let map = RailMap::new();
 
-let value = map.entry(key).get_or_insert_with(|| init_value());
+let value = map.entry(key).or_insert_with(|_| init_value());
 ```
