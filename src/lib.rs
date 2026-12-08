@@ -60,21 +60,22 @@ impl<K: Ord, V, A: Allocator + Clone> RailMap<K, V, A> {
     }
 
     fn map_range(&self, range: &impl RangeBounds<K>) -> Range<usize> {
-        let start_index = match range.start_bound() {
+        let start = match range.start_bound() {
             Bound::Included(key) => self.keys.binary_search(key),
             Bound::Excluded(key) => self.keys.binary_search(key).map(|index| index + 1),
             Bound::Unbounded => Ok(0),
         }
         .unwrap_or_else(|index| index);
 
-        let end_index = match range.start_bound() {
-            Bound::Included(key) => self.keys.binary_search(key).map(|index| index + 1),
-            Bound::Excluded(key) => self.keys.binary_search(key),
-            Bound::Unbounded => Ok(self.keys.len()),
+        let end = match range.start_bound() {
+            Bound::Included(key) => self.keys[start..].binary_search(key).map(|index| index + 1),
+            Bound::Excluded(key) => self.keys[start..].binary_search(key),
+            Bound::Unbounded => Ok(self.keys.len() - start),
         }
-        .unwrap_or_else(|index| index);
+        .unwrap_or_else(|index| index)
+            + start;
 
-        start_index..end_index
+        start..end
     }
 
     pub fn slice(&self, range: &impl RangeBounds<K>) -> &[V] {
