@@ -4,6 +4,10 @@ Another changelog header.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix outdated readme.
+
 ## [0.3.1] - 2026-12-08
 
 ### Added
