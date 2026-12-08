@@ -41,8 +41,11 @@ impl<K: Ord, V, A: Allocator + Clone> RailMap<K, V, A> {
         }
     }
 
-    pub fn get(&self, key: &K) -> Option<&V> {
-        let index = self.keys.binary_search(key);
+    pub fn get<Q: Ord>(&self, key: &Q) -> Option<&V>
+    where
+        K: Borrow<Q>,
+    {
+        let index = self.keys.binary_search_by(|a| a.borrow().cmp(key));
 
         match index {
             Ok(index) => self.values.get(index),
@@ -50,8 +53,11 @@ impl<K: Ord, V, A: Allocator + Clone> RailMap<K, V, A> {
         }
     }
 
-    pub fn get_mut(&mut self, key: &K) -> Option<&mut V> {
-        let index = self.keys.binary_search(key);
+    pub fn get_mut<Q: Ord>(&mut self, key: &Q) -> Option<&mut V>
+    where
+        K: Borrow<Q>,
+    {
+        let index = self.keys.binary_search_by(|a| a.borrow().cmp(key));
 
         match index {
             Ok(index) => self.values.get_mut(index),
@@ -185,17 +191,17 @@ impl<'a, K: Ord, V, A: Allocator + Clone> Entry<'a, K, V, A> {
     }
 }
 
-impl<K: Ord, V, A: Allocator + Clone, I: Borrow<K>> Index<I> for RailMap<K, V, A> {
+impl<K: Ord + Borrow<Q>, V, A: Allocator + Clone, Q: Ord> Index<Q> for RailMap<K, V, A> {
     type Output = V;
 
-    fn index(&self, index: I) -> &V {
-        self.get(index.borrow()).expect("key not found")
+    fn index(&self, index: Q) -> &V {
+        self.get(&index).expect("key not found")
     }
 }
 
-impl<K: Ord, V, A: Allocator + Clone, I: Borrow<K>> IndexMut<I> for RailMap<K, V, A> {
-    fn index_mut(&mut self, index: I) -> &mut V {
-        self.get_mut(index.borrow()).expect("key not found")
+impl<K: Ord + Borrow<Q>, V, A: Allocator + Clone, Q: Ord> IndexMut<Q> for RailMap<K, V, A> {
+    fn index_mut(&mut self, index: Q) -> &mut V {
+        self.get_mut(&index).expect("key not found")
     }
 }
 
