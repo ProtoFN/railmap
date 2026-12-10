@@ -4,6 +4,10 @@ Another changelog header.
 
 ## [Unreleased]
 
+### Changed
+
+- Make sort in `FromIterator` unstable.
+
 ## [0.3.3] - 2026-12-08
 
 ### Fixed
